@@ -1,0 +1,18 @@
+services:
+  web:
+    build: ./web
+    container_name: web_server
+    ports: 
+      - "8085:80"
+    volumes: 
+      - ./storage:/var/www/html:z
+    security_opt:
+      - label:type:container_t
+    restart: unless-stopped
+
+  storage:
+    image: busybox
+    container_name: storage_server
+    volumes:
+      - ./storage:/data:z
+    command: tail -f /dev/null

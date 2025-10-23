@@ -1,0 +1,45 @@
+services:
+  machine-fedora-1:
+    build:
+      context: ./machine1
+      dockerfile: Dockerfile
+    container_name: machine-fedora-1
+    hostname: machine-fedora-1
+    volumes:
+      - ./shared-data:/shared:z
+    networks:
+      - lab-network
+    privileged: true
+    security_opt:
+      - label=type:svirt_lxc_net_t
+    command: /bin/bash -c "/scripts/init.sh && tail -f /dev/null"
+
+  machine-fedora-2:
+    build:
+      context: ./machine2
+      dockerfile: Dockerfile
+    container_name: machine-fedora-2
+    volumes:
+      - ./shared-data:/shared:z
+    networks:
+      - lab-network
+    privileged: true
+    security_opt:
+      - label=type:svirt_lxc_net_t
+    command: /bin/bash -c "/scripts/init.sh && tail -f /dev/null"
+
+networks:
+  lab-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+
+volumes:
+  shared-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./shared-data
+      o: bind
+
